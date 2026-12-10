@@ -6,7 +6,7 @@
      The original upstream ancestry remains intact in each aera-16.0 branch.
 -->
 <manifest>
-    <remote name="DeathThoughts" fetch="https://github.com/DeathThoughts" />
+    <remote name="DeathThoughts" fetch="https://github.com/neguinmaisbrabo-design" />
 
 
     <!-- Replace AOSP projects with their AERA counterparts -->
@@ -17,16 +17,16 @@
     <remove-project name="platform/external/libfuse" />
 
     <!-- AERA recovery, preserving the complete upstream ancestry. -->
-    <project path="bootable/recovery" name="android_bootable_recovery" remote="DeathThoughts" revision="aera-16.0"/>
+    <project path="bootable/recovery" name="android_bootable_recovery" remote="DeathThoughts" revision="1cabc50919d2587ba986f679f946f52963130fc1" upstream="refs/heads/aera-16.0"/>
 
     <!-- AERA's LVGL UI engine, Android build module, and GPU extensions. -->
     <project path="external/lvgl" name="android_external_lvgl" remote="AERA" revision="aera-16.0"/>
 
     <!-- AERA vendor build system -->
-    <project path="vendor/recovery" name="android_vendor_recovery" remote="DeathThoughts" revision="aera-16.0"/>
+    <project path="vendor/recovery" name="android_vendor_recovery" remote="DeathThoughts" revision="0a060cf8c9d07961f3c468adb913b2997e7a390a" upstream="refs/heads/aera-16.0"/>
 
     <!-- AERA-patched sources -->
-    <project path="system/core" name="android_system_core" remote="AERA" revision="aera-16.0"/>
+    <project path="system/core" name="android_system_core" remote="AERA" revision="245ef44aed792314f45f58421a6c5c5fb7c06909" upstream="refs/heads/aera-16.0"/>
     <project path="packages/modules/adb" name="android_packages_modules_adb" remote="AERA" revision="aera-16.0"/>
 
     <!-- Recovery connectivity support -->
