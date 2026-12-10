@@ -39,7 +39,7 @@ jobs:
         working-directory: source
         run: |
           set -euxo pipefail
-          repo init -u https://github.com/DeathThoughts/android_manifest.git -b "$GITHUB_SHA" --depth=1 --no-use-superproject --no-clone-bundle
+          repo init -u "https://github.com/$GITHUB_REPOSITORY.git" -b "$GITHUB_SHA" --depth=1 --no-use-superproject --no-clone-bundle
           repo manifest -o "$GITHUB_WORKSPACE/evidence/manifest-before-sync.xml"
           repo sync -c --no-tags --no-clone-bundle --fail-fast -j4 2>&1 | tee "$GITHUB_WORKSPACE/evidence/sync.log"
           repo manifest -r -o "$GITHUB_WORKSPACE/evidence/manifest-locked.xml"
@@ -116,6 +116,17 @@ jobs:
           git -C device/samsung/a55x diff --check
           git -C device/samsung/a55x diff --binary > "$GITHUB_WORKSPACE/evidence/a55x-aera.patch"
           git -C device/samsung/a55x ls-files -s > "$GITHUB_WORKSPACE/evidence/device-source-files.txt"
+      - name: Repair A55 recovery source compatibility before build
+        working-directory: source
+        run: |
+          set -euxo pipefail
+          python3 "$GITHUB_WORKSPACE/tools/a55x/repair-ramdisk.py" prepare .
+          git -C device/samsung/a55x diff --check
+          git -C device/samsung/a55x diff --binary > "$GITHUB_WORKSPACE/evidence/a55x-aera.patch"
+          git -C bootable/recovery diff --check
+          git -C bootable/recovery diff > "$GITHUB_WORKSPACE/evidence/aera-recovery-compat.patch"
+          git -C system/core diff --check
+          git -C system/core diff > "$GITHUB_WORKSPACE/evidence/aera-cgroups-compat.patch"
       - name: Reduce Soong memory pressure on standard runner
         working-directory: source
         run: |
@@ -227,6 +238,11 @@ jobs:
           cd "$GITHUB_WORKSPACE/experimental-image"
           sha256sum vendor_boot.img > SHA256SUMS
           printf '%s\n' 'EXPERIMENTAL: NOT TESTED ON HARDWARE. Do not install until module profiles, firmware and recovery security checks have been reviewed. No slot switch or automatic updater is authorized.' > README.txt
+      - name: Gate final packed recovery on Binder ABI and source identity
+        working-directory: source
+        run: |
+          set -eo pipefail
+          python3 "$GITHUB_WORKSPACE/tools/a55x/repair-ramdisk.py" verify out/target/product/a55x/vendor_boot.img --source . 2>&1 | tee "$GITHUB_WORKSPACE/evidence/ramdisk-abi.txt"
       - name: Upload compile diagnostics
         if: always()
         uses: actions/upload-artifact@v4
